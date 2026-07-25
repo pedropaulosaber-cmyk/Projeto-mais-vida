@@ -2,16 +2,20 @@
 
 import Script from "next/script";
 
+// Pixel Ebooksdrive (Meta Ads Manager) — padrão embutido para não depender de
+// configuração manual na Vercel. NEXT_PUBLIC_META_PIXEL_ID, se definido,
+// sobrescreve este valor (ex: para trocar de conta/pixel sem novo deploy).
+const DEFAULT_PIXEL_ID = "1589473396232927";
+
 /*
- * Meta Pixel (client-side, skill conversion-tracking Passo 3). Só renderiza se
- * NEXT_PUBLIC_META_PIXEL_ID estiver definido. Dispara PageView no carregamento;
- * o evento InitiateCheckout é disparado no clique do CTA (ver LandingClient).
- * O evento Purchase NÃO é disparado aqui — só server-side (via Conversions API),
- * para não contar "venda" sem pagamento confirmado.
+ * Meta Pixel (client-side, skill conversion-tracking Passo 3). Dispara
+ * PageView no carregamento; o evento InitiateCheckout é disparado no clique
+ * do CTA (ver LandingClient). O evento Purchase NÃO é disparado aqui — só
+ * server-side (via Conversions API), para não contar "venda" sem pagamento
+ * confirmado.
  */
 export function MetaPixel() {
-  const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
-  if (!pixelId) return null;
+  const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID || DEFAULT_PIXEL_ID;
 
   return (
     <>
