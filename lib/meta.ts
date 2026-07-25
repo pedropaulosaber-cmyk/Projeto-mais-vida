@@ -12,6 +12,9 @@ import "server-only";
 import crypto from "crypto";
 import { getEnv } from "./env";
 
+// Mesmo padrão embutido usado em components/MetaPixel.tsx — ver comentário lá.
+const DEFAULT_PIXEL_ID = "1589473396232927";
+
 function sha256(value: string): string {
   return crypto.createHash("sha256").update(value.trim().toLowerCase()).digest("hex");
 }
@@ -29,9 +32,13 @@ export interface MetaPurchaseInput {
 /** Envia o evento Purchase para a Conversions API. No-op se o tracking do Meta
  *  não estiver configurado (não é erro — apenas significa que está desligado). */
 export async function sendMetaPurchase(input: MetaPurchaseInput): Promise<void> {
-  const pixelId = getEnv("NEXT_PUBLIC_META_PIXEL_ID");
+  const pixelId = getEnv("NEXT_PUBLIC_META_PIXEL_ID") ?? DEFAULT_PIXEL_ID;
+  // O token da Conversions API não tem como ser gerado por API — é uma ação
+  // manual do dono da conta no Events Manager (Configurações > Conversions
+  // API > Gerar token de acesso). Sem ele, o Purchase server-side fica
+  // desligado, mas o Pixel do navegador continua funcionando normalmente.
   const token = getEnv("META_CONVERSIONS_API_TOKEN");
-  if (!pixelId || !token) return;
+  if (!token) return;
 
   const userData: Record<string, unknown> = {};
   if (input.email) userData.em = [sha256(input.email)];
