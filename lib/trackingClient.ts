@@ -175,13 +175,21 @@ export function getTrackingContext(): TrackingContext {
   };
 }
 
-/** Dispara um evento no Meta Pixel, se carregado. */
+/*
+ * Dispara um evento no Meta Pixel, se carregado. `eventId`, quando informado,
+ * é repassado como `eventID` (4º argumento do fbq) para o Meta deduplicar
+ * este disparo do navegador contra o equivalente enviado via Conversions API
+ * (ver lib/meta.ts) — mesmo `event_id` dos dois lados.
+ */
 export function trackPixel(
   event: string,
   params?: Record<string, unknown>,
+  eventId?: string,
 ): void {
   const fbq = (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq;
-  if (fbq) fbq("track", event, params);
+  if (!fbq) return;
+  if (eventId) fbq("track", event, params, { eventID: eventId });
+  else fbq("track", event, params);
 }
 
 /** Registra um evento do funil no banco (para o painel admin). Best-effort. */

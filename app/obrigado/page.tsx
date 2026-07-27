@@ -3,6 +3,7 @@ import { getStripe } from "@/lib/stripe";
 import { formatBRL } from "@/lib/format";
 import { getDriveFolderUrl } from "@/lib/drive";
 import { CopyLinkButton } from "@/components/CopyLinkButton";
+import { MetaPurchasePixel } from "@/components/MetaPurchasePixel";
 
 /*
  * Página pós-compra (skill stripe-drive-checkout, Passo 4) — a tela mais
@@ -68,13 +69,16 @@ export default async function ObrigadoPage({
   let status: "paid" | "pending" | "invalid" = "invalid";
   let email: string | null = null;
   let amountFormatted: string | null = null;
+  let amountCents: number | null = null;
+  let currency: string | null = null;
 
   if (session_id) {
     try {
       const session = await getStripe().checkout.sessions.retrieve(session_id);
       email = session.customer_details?.email ?? null;
-      amountFormatted =
-        session.amount_total != null ? formatBRL(session.amount_total) : null;
+      amountCents = session.amount_total ?? null;
+      currency = session.currency ?? null;
+      amountFormatted = amountCents != null ? formatBRL(amountCents) : null;
       status = session.payment_status === "paid" ? "paid" : "pending";
     } catch {
       status = "invalid";
@@ -95,6 +99,13 @@ export default async function ObrigadoPage({
     return (
       <Shell>
         <Brand />
+        {session_id && amountCents != null && currency ? (
+          <MetaPurchasePixel
+            eventId={session_id}
+            valueCents={amountCents}
+            currency={currency}
+          />
+        ) : null}
 
         <div style={S.checkWrap}>
           <div style={S.checkCircle}>
