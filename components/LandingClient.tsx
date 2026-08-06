@@ -9,6 +9,7 @@ import {
   track,
   trackPixel,
 } from "@/lib/trackingClient";
+import { PRODUCT_METADATA_VALUE } from "@/lib/product";
 
 // Preço só para os eventos de tracking (o valor cobrado de verdade é definido
 // no servidor — lib/product.ts#getPriceCents). Manter alinhado ao preço real.
@@ -218,6 +219,16 @@ export function LandingClient() {
     // Captura UTMs/fbp/fbc e registra a visita (skill conversion-tracking).
     initTracking();
     void track("page_view");
+    // A landing é a própria "página do produto" (não há rota separada por
+    // item) — ViewContent dispara junto do carregamento, uma vez por sessão
+    // de página. O PageView já é disparado pelo próprio <MetaPixel>.
+    trackPixel("ViewContent", {
+      content_name: "DriveBooks — Acesso à Biblioteca Digital",
+      content_type: "product",
+      content_ids: [PRODUCT_METADATA_VALUE],
+      value: CHECKOUT_VALUE,
+      currency: "BRL",
+    });
 
     const root = ref.current;
     if (!root) return;
